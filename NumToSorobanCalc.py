@@ -6,10 +6,18 @@ Logger = MapleTree.Logger("NumToSorobanCalc")
 logger = Logger.logWriter
 logLevel = Logger.LogLevel
 
+# Color objects
+
+consoleColor = MapleTree.ConsoleColors()
+bYellow = consoleColor.bYellow
+Yellow = consoleColor.Yellow
+Magenta = consoleColor.bMagenta
+cReset = consoleColor.Reset
+
 # Constants
 
-ON = "<|>"
-OFF = " | "
+ON = f"{bYellow}<{Yellow}|{bYellow}>{cReset}"
+OFF = f" {Yellow}|{cReset} "
 END = " "
 
 def displayOnConsole(numStrList: str, representInt: int) -> None:
@@ -64,26 +72,68 @@ def displayRowOfFives(numStrList: str, firstRow: bool = True) -> None:
 
 logger(logLevel.INFO, "NumToSorobanCalc module loaded.")
 
-numStr = input("Enter a number to convert to Soroban representation:\n")
-num = eval(numStr)
+try:
+
+    numStr = input("Enter a number to convert to Soroban representation:\n")
+    num = eval(numStr)
+    numStrFixed = f"{int(num):0>8}"  # Pad with leading zeros to ensure 8 digits
+
+except Exception as e:
+
+    Logger.ShowError(e, f"Invalid input provided: {numStr}", True)
+    exit(1)
+
 logger(logLevel.INFO, f"Input number: {num}")
-numStrFixed = f"{num:0>8}"  # Pad with leading zeros to ensure 8 digits
 logger(logLevel.DEBUG, f"Input number fixed to 8 digits: {numStrFixed}")
+
+# Create separator line
+
+numDigits = len(numStrFixed)
+
+if numDigits > 8:
+
+    logger(logLevel.WARN, f"Input number has more than 8 digits ({numDigits} digits).")
+
+separatorBuilder = f"{Yellow} ="
+
+for i in range(numDigits):
+
+    separatorBuilder += "==="
+
+    if (numDigits - i) % 4 == 1 and i != numDigits - 1:
+
+        separatorBuilder += f"{Magenta}+{Yellow}"
+
+    else:
+
+        separatorBuilder += "="
+
+SEPARATOR = separatorBuilder + cReset
+
+# Outline of Soroban representation
+
+print(f"\n{SEPARATOR.replace('+', '=')}")
 
 # First 2 rows (representing number of fives)
 
 for i in range(2):
 
+    print(f"{Yellow}|{cReset}", end=END)
     displayRowOfFives(numStrFixed, firstRow=(i == 0))
-    print()  # New line after each row
+    print(f"{Yellow}|{cReset}")  # New line after each row
 
 # Separator row
 
-print("-" * 31)
+print(SEPARATOR.replace('=', '-'))
 
 # Last 5 rows (representing units)
 
 for i in range(1, 6):
 
+    print(f"{Yellow}|{cReset}", end=END)
     displayOnConsole(numStrFixed, i)
-    print()  # New line after each row
+    print(f"{Yellow}|{cReset}")  # New line after each row
+
+# Final outline of Soroban representation
+
+print(SEPARATOR.replace('+', '='))
