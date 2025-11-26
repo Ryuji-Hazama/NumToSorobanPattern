@@ -11,12 +11,14 @@ logLevel = Logger.LogLevel
 consoleColor = MapleTree.ConsoleColors()
 bYellow = consoleColor.bYellow
 Yellow = consoleColor.Yellow
+Red = consoleColor.Red
 Magenta = consoleColor.bMagenta
 cReset = consoleColor.Reset
 
 # Constants
 
-ON = f"{bYellow}<{Yellow}|{bYellow}>{cReset}"
+ON_POSI = f"{bYellow}<{Yellow}|{bYellow}>{cReset}"
+ON_NEG = f"{Red}<{Yellow}|{Red}>{cReset}"
 OFF = f" {Yellow}|{cReset} "
 END = " "
 
@@ -76,6 +78,21 @@ try:
 
     numStr = input("Enter a number to convert to Soroban representation:\n")
     num = eval(numStr)
+
+    if not isinstance(num, (int, float)):
+
+        raise ValueError("Input must be a numeric value.")
+
+    elif num < 0:
+
+        logger(logLevel.WARN, "Resulting number is negative; taking absolute value.")
+        num = abs(num)
+        ON = ON_NEG
+
+    else:
+
+        ON = ON_POSI
+
     numStrFixed = f"{int(num):0>8}"  # Pad with leading zeros to ensure 8 digits
 
 except Exception as e:
